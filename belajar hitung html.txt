@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spesifikasi Interaktif: Hitung Ceria (Mode Ceria)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        /* Default (Light Mode) Styling */
+        :root {
+            --bg-primary: #FDFBF7; /* Warm neutral background */
+            --text-primary: #1f2937; /* Dark Slate */
+            --surface-bg: #FFFFFF;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --blue-accent: #3B82F6;
+            --yellow-accent: #EAB308;
+        }
+
+        /* Dark Mode Styling */
+        .dark {
+            --bg-primary: #121212; /* Deep dark background */
+            --text-primary: #f3f4f6; /* Light gray text */
+            --surface-bg: #1f2937; /* Dark surface for cards */
+            --border-color: #374151;
+            --shadow-color: rgba(255, 255, 255, 0.1);
+            --blue-accent: #60a5fa; /* Lighter blue for visibility */
+            --yellow-accent: #facc15; /* Lighter yellow */
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .card {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px var(--shadow-color);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* Chart Container Styling - Mandatory per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom scrollbar for better UX (Dark Mode aware) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--surface-bg); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Interactive Element Styles */
+        .game-btn {
+            transition: all 0.2s;
+        }
+        .game-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+    <!-- Chosen Palette: "Playful Primary" - Warm neutral background (#FDFBF7) / Deep Dark (#121212) with vibrant primary accents (Red #EF4444, Blue #3B82F6/ #60a5fa, Yellow #EAB308/ #facc15, Green #22C55E). Supports both light and dark mode with CSS variables. -->
+    
+    <!-- Application Structure Plan: 
+         Structure: The app is designed as a "Digital Product Specification Dashboard". It does not just display text but simulates the UX described in the report.
+         1. Header: Quick context & Theme Toggle.
+         2. Executive Summary & Design System: Visualizes the aesthetic requirements (colors/typography).
+         3. Interactive Prototyping Zone (The Core): Instead of reading about Modul A/B/C, the user interacts with simplified JS versions of them to understand the logic.
+         4. Technical Analysis: Uses Chart.js to visualize the "Recommendation" section, comparing Flutter vs React Native.
+         5. Reward System Simulation: Demonstrates the gamification aspect via Canvas API.
+         Rationale: Stakeholders need to "feel" the app specification, not just read it. This structure bridges the gap between text specs and a live product.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Tech Stack Comparison -> Radar Chart (Chart.js) -> Visualizes the trade-offs (Performance vs Customization) described in the 'Rekomendasi Teknologi' section.
+         2. Module A (Number Recognition) -> DOM Manipulation + Audio Simulation -> Tap a number, see Unicode objects. Demonstrates the 'Visualisasi Objek' requirement.
+         3. Module C (Math Logic) -> Interactive Equation Builder -> Visualizes '1 Apple + 2 Apple'.
+         4. Reward System -> Canvas Particle System -> Generates confetti/fireworks to demonstrate the 'Layar Kemenangan' described in Modul D.
+         5. Design Palette -> CSS Grid of Color Swatches -> Directly visualizes the 'Estetika' section, now supporting color adjustments for dark mode.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-gray-900 transition-colors duration-300">
+
+    <!-- Navigation / Header -->
+    <nav class="bg-surface-bg border-b border-border-color sticky top-0 z-50 shadow-md transition-colors duration-300" style="background-color: var(--surface-bg); border-color: var(--border-color);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <span class="text-3xl text-yellow-accent">⭐</span>
+                        <h1 class="font-black text-2xl tracking-tight text-blue-accent" style="color: var(--blue-accent);">Hitung Ceria <span class="text-slate-400 text-sm font-normal">| Spesifikasi Produk</span></h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Dark/Light Mode Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-full text-text-primary hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors duration-300" style="color: var(--text-primary);">
+                        <!-- Sun Icon (Light Mode) / Moon Icon (Dark Mode) - Unicode used as required -->
+                        <span id="sun-icon" class="text-2xl hidden">☀️</span>
+                        <span id="moon-icon" class="text-2xl hidden">🌙</span>
+                    </button>
+                    
+                    <div class="hidden md:flex space-x-8">
+                        <a href="#overview" class="text-slate-500 hover:text-blue-accent font-bold transition" style="color: var(--text-primary); opacity: 0.7;">Ringkasan</a>
+                        <a href="#design" class="text-slate-500 hover:text-blue-accent font-bold transition" style="color: var(--text-primary); opacity: 0.7;">Desain</a>
+                        <a href="#modules" class="text-slate-500 hover:text-blue-accent font-bold transition" style="color: var(--text-primary); opacity: 0.7;">Simulasi</a>
+                        <a href="#tech" class="text-slate-500 hover:text-blue-accent font-bold transition" style="color: var(--text-primary); opacity: 0.7;">Teknologi</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- SECTION 1: OVERVIEW -->
+        <section id="overview" class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+                <div class="inline-block px-4 py-1 bg-yellow-400 text-yellow-900 rounded-full text-sm font-bold shadow-md">Target: PAUD/TK (3-6 Tahun)</div>
+                <h2 class="text-4xl sm:text-5xl font-black leading-tight" style="color: var(--text-primary);">Membangun Fondasi Matematika dengan <span style="color: var(--blue-accent);">Gamifikasi</span></h2>
+                <p class="text-lg text-slate-500">
+                    Dokumen ini merinci spesifikasi aplikasi edukasi <strong>"Hitung Ceria"</strong>. Tujuan utamanya adalah memperkenalkan konsep angka, hitungan, dan operasi dasar melalui antarmuka yang intuitif dan sistem umpan balik positif. Aplikasi ini dirancang untuk menyenangkan dan interaktif.
+                </p>
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div class="card p-5 rounded-xl transition-colors duration-300">
+                        <div class="text-3xl mb-2 text-red-500">🍎</div>
+                        <h3 class="font-extrabold" style="color: var(--text-primary);">Fokus Utama</h3>
+                        <p class="text-sm text-slate-500">Pengenalan Angka 1-10 & Operasi Dasar</p>
+                    </div>
+                    <div class="card p-5 rounded-xl transition-colors duration-300">
+                        <div class="text-3xl mb-2 text-green-500">🎉</div>
+                        <h3 class="font-extrabold" style="color: var(--text-primary);">Motivasi</h3>
+                        <p class="text-sm text-slate-500">Sistem Stiker dan Layar Kemenangan</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-blue-100 dark:bg-blue-900 p-8 rounded-3xl border-4 border-blue-200 dark:border-blue-700 relative overflow-hidden transition-colors duration-300">
+                <div class="text-center space-y-6 relative z-10">
+                    <div class="text-6xl text-yellow-500 animate-[pulse_2s_infinite]">🥳</div>
+                    <h3 class="text-2xl font-bold text-blue-800 dark:text-blue-300">Konsep Produk</h3>
+                    <div class="flex justify-center gap-4">
+                        <span class="card px-4 py-2 rounded-xl text-blue-600 dark:text-blue-300 font-bold">Interaktif</span>
+                        <span class="card px-4 py-2 rounded-xl text-green-600 dark:text-green-300 font-bold">Audio Visual</span>
+                        <span class="card px-4 py-2 rounded-xl text-red-500 dark:text-red-300 font-bold">Hadiah</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DESIGN SYSTEM -->
+        <section id="design">
+            <div class="mb-8">
+                <h2 class="text-3xl font-black" style="color: var(--text-primary);">Desain & Antarmuka (UI/UX)</h2>
+                <p class="text-slate-500 max-w-3xl">
+                    Desain menggunakan pendekatan "Kartun 2D" dengan palet warna kontras tinggi, dioptimalkan untuk mode cerah dan gelap. Palet di bawah menunjukkan warna utama untuk elemen kunci.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Color Palette -->
+                <div class="card p-6 rounded-2xl col-span-1 md:col-span-2 transition-colors duration-300">
+                    <h3 class="font-bold text-xl mb-4 flex items-center gap-2" style="color: var(--text-primary);">
+                        <span>🌈</span> Palet Warna Utama
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="space-y-2">
+                            <div class="h-24 rounded-xl bg-red-500 shadow-lg"></div>
+                            <p class="text-center font-bold text-sm text-red-500">Merah Ceria</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-24 rounded-xl bg-yellow-400 shadow-lg"></div>
+                            <p class="text-center font-bold text-sm text-yellow-400">Kuning Terang</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-24 rounded-xl bg-blue-500 shadow-lg"></div>
+                            <p class="text-center font-bold text-sm text-blue-500">Biru Fokus</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-24 rounded-xl bg-green-500 shadow-lg"></div>
+                            <p class="text-center font-bold text-sm text-green-500">Hijau Sukses</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typography & Elements -->
+                <div class="card p-6 rounded-2xl transition-colors duration-300">
+                    <h3 class="font-bold text-xl mb-4 flex items-center gap-2" style="color: var(--text-primary);">
+                        <span>Aa</span> Tipografi & Interaksi
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-4xl font-black" style="color: var(--text-primary);">Angka 123</p>
+                            <p class="text-xs text-slate-400 mt-1">Font Sans-Serif Besar & Tebal</p>
+                        </div>
+                        <div class="p-4 bg-slate-100 dark:bg-slate-700 rounded-xl border border-border-color transition-colors duration-300">
+                            <div class="flex justify-around">
+                                <button class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-2xl hover:bg-blue-600 transition shadow-md">🏠</button>
+                                <button class="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center text-2xl hover:bg-green-600 transition shadow-md">🎮</button>
+                                <button class="w-12 h-12 bg-yellow-500 text-white rounded-full flex items-center justify-center text-2xl hover:bg-yellow-600 transition shadow-md">⚙️</button>
+                            </div>
+                            <p class="text-xs text-center text-slate-400 mt-3">Tombol Navigasi Utama</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MODULE PROTOTYPES -->
+        <section id="modules" class="space-y-10">
+            <div class="mb-8">
+                <h2 class="text-3xl font-black" style="color: var(--text-primary);">Simulasi Fungsionalitas Modul Inti</h2>
+                <p class="text-slate-500 max-w-3xl">
+                    Coba berinteraksi dengan elemen di bawah untuk merasakan pengalaman pengguna yang diusulkan. Ini menunjukkan logika di balik Modul A (Pengenalan), Modul C (Logika), dan Modul D (Hadiah).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Modul A: Pengenalan Angka -->
+                <div class="card rounded-3xl shadow-xl overflow-hidden relative transition-colors duration-300">
+                    <div class="bg-yellow-100 dark:bg-yellow-900 p-4 border-b border-yellow-200 dark:border-yellow-700 flex justify-between items-center transition-colors duration-300">
+                        <h3 class="font-bold text-xl text-yellow-800 dark:text-yellow-300">Modul A: Pengenalan Angka</h3>
+                        <span class="text-xs bg-yellow-300 text-yellow-900 px-3 py-1 rounded-full font-bold">Tap & Visual</span>
+                    </div>
+                    <div class="p-8 text-center space-y-6">
+                        <p class="text-sm text-slate-500 mb-4">Ketuk angka untuk melihat visualisasi objek (Apel) dan simulasi audio.</p>
+                        
+                        <div class="flex justify-center items-center gap-6">
+                            <button onclick="updateModuleA(1)" class="game-btn w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-blue-500 hover:text-white font-black text-2xl transition text-text-primary" style="color: var(--text-primary);">1</button>
+                            <button onclick="updateModuleA(3)" class="game-btn w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-blue-500 hover:text-white font-black text-2xl transition text-text-primary" style="color: var(--text-primary);">3</button>
+                            <button onclick="updateModuleA(5)" class="game-btn w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-blue-500 hover:text-white font-black text-2xl transition text-text-primary" style="color: var(--text-primary);">5</button>
+                        </div>
+
+                        <div id="module-a-display" class="mt-4 p-6 bg-slate-100 dark:bg-slate-800 rounded-2xl transition-all duration-300 border border-border-color">
+                            <h4 id="display-number" class="text-7xl font-black text-blue-500 dark:text-blue-300 mb-2 transition-colors duration-300">?</h4>
+                            <div id="display-objects" class="text-5xl h-12 flex justify-center gap-2">
+                                <!-- Objects appear here -->
+                            </div>
+                            <p id="display-text" class="text-slate-400 mt-4 text-sm font-bold">Pilih angka di atas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modul C: Operasi Penjumlahan -->
+                <div class="card rounded-3xl shadow-xl overflow-hidden transition-colors duration-300">
+                    <div class="bg-green-100 dark:bg-green-900 p-4 border-b border-green-200 dark:border-green-700 flex justify-between items-center transition-colors duration-300">
+                        <h3 class="font-bold text-xl text-green-800 dark:text-green-300">Modul C: Penjumlahan Visual</h3>
+                        <span class="text-xs bg-green-300 text-green-900 px-3 py-1 rounded-full font-bold">Logika Soal</span>
+                    </div>
+                    <div class="p-8 text-center">
+                        <p class="text-sm text-slate-500 mb-6">Visualisasi soal: 1 Apel + 2 Apel = ?</p>
+                        
+                        <div class="flex justify-center items-center gap-3 mb-8 text-2xl font-bold p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 transition-colors duration-300">
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl">🍎</span>
+                                <span class="text-sm text-slate-400">1</span>
+                            </div>
+                            <span class="text-3xl text-slate-500">+</span>
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl">🍎🍎</span>
+                                <span class="text-sm text-slate-400">2</span>
+                            </div>
+                            <span class="text-3xl text-slate-500">=</span>
+                            <div class="w-20 h-20 border-4 border-dashed border-yellow-400 rounded-xl flex items-center justify-center bg-white dark:bg-slate-700 shadow-inner transition-all duration-300" id="math-result-box">
+                                <span class="text-3xl text-slate-400">?</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4">
+                            <button onclick="checkMath(2)" class="game-btn py-4 bg-slate-200 dark:bg-slate-700 rounded-xl hover:bg-red-400 hover:text-white font-bold text-2xl shadow transition text-text-primary" style="color: var(--text-primary);">2</button>
+                            <button onclick="checkMath(3)" class="game-btn py-4 bg-slate-200 dark:bg-slate-700 rounded-xl hover:bg-green-400 hover:text-white font-bold text-2xl shadow transition text-text-primary" style="color: var(--text-primary);">3</button>
+                            <button onclick="checkMath(4)" class="game-btn py-4 bg-slate-200 dark:bg-slate-700 rounded-xl hover:bg-red-400 hover:text-white font-bold text-2xl shadow transition text-text-primary" style="color: var(--text-primary);">4</button>
+                        </div>
+                        <p id="math-feedback" class="mt-4 text-sm font-bold h-6 text-green-600 opacity-0 transition-opacity duration-500">Hebat! Jawabannya 3!</p>
+                    </div>
+                </div>
+
+                <!-- Modul D: Sistem Hadiah (Canvas) -->
+                <div class="card rounded-3xl shadow-xl overflow-hidden col-span-1 lg:col-span-2 transition-colors duration-300">
+                    <div class="bg-purple-100 dark:bg-purple-900 p-4 border-b border-purple-200 dark:border-purple-700 flex justify-between items-center transition-colors duration-300">
+                        <h3 class="font-bold text-xl text-purple-800 dark:text-purple-300">Modul D: Sistem Hadiah & Kemenangan</h3>
+                        <span class="text-xs bg-purple-300 text-purple-900 px-3 py-1 rounded-full font-bold">Canvas API</span>
+                    </div>
+                    <div class="flex flex-col md:flex-row h-full">
+                        <div class="p-8 md:w-1/3 border-r border-border-color flex flex-col justify-center space-y-4 transition-colors duration-300">
+                            <h4 class="font-bold text-lg" style="color: var(--text-primary);">Mekanisme Pemicu</h4>
+                            <p class="text-sm text-slate-500">Klik tombol di bawah untuk menguji efek visual saat anak menyelesaikan level. Stiker akan ditambahkan ke koleksi!</p>
+                            <button id="reward-btn" class="game-btn w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition active:scale-95">
+                                🎉 Selesaikan Level!
+                            </button>
+                            <div class="mt-4 pt-4 border-t border-border-color">
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Koleksi Stiker:</p>
+                                <div id="sticker-collection" class="flex gap-2 flex-wrap">
+                                    <!-- Stickers added here -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative md:w-2/3 bg-slate-200 dark:bg-slate-900 h-64 md:h-auto flex items-center justify-center overflow-hidden transition-colors duration-300">
+                            <div class="chart-container" style="height: 100%; max-height: 100%; width: 100%;">
+                                <canvas id="fireworksCanvas"></canvas>
+                            </div>
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <h2 id="congrats-text" class="text-4xl font-black text-white dark:text-yellow-300 opacity-0 transform scale-50 transition-all duration-500 text-center">
+                                    LUAR BIASA!<br><span class="text-lg font-normal text-yellow-300 dark:text-yellow-400">Kamu dapat stiker baru!</span>
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TECHNICAL ANALYSIS -->
+        <section id="tech" class="card rounded-3xl shadow-xl p-8 transition-colors duration-300">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-3xl font-black" style="color: var(--text-primary);">Rekomendasi Teknologi</h2>
+                    <p class="text-slate-500">
+                        Analisis perbandingan dua kerangka kerja utama (*cross-platform*) yang dievaluasi untuk kebutuhan animasi tinggi: <strong>React Native</strong> dan <strong>Flutter</strong>. Keputusan didasarkan pada kriteria yang paling penting untuk aplikasi anak-anak.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 text-sm">
+                            <span class="text-green-500 font-bold text-xl">✓</span>
+                            <div>
+                                <strong style="color: var(--text-primary);">Performa Animasi Kritis:</strong>
+                                <p class="text-slate-500">Pengalaman yang mulus sangat penting untuk mempertahankan perhatian anak-anak.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <span class="text-green-500 font-bold text-xl">✓</span>
+                            <div>
+                                <strong style="color: var(--text-primary);">Kustomisasi UI Penuh:</strong>
+                                <p class="text-slate-500">Memungkinkan desain kartun 2D yang unik tanpa batasan komponen *native*.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm">
+                            <span class="text-green-500 font-bold text-xl">✓</span>
+                            <div>
+                                <strong style="color: var(--text-primary);">Aksesibilitas Kode (Multi-OS):</strong>
+                                <p class="text-slate-500">Satu basis kode untuk iOS & Android, menghemat waktu pengembangan.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="flex flex-col items-center">
+                    <h3 class="font-bold text-slate-500 mb-4 uppercase tracking-wider text-sm">Perbandingan Kriteria Spesifikasi</h3>
+                    <div class="chart-container p-4">
+                        <canvas id="techChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-400 mt-4">
+                        Data: Performa Animasi, Kustomisasi UI, Kemudahan Dev, Komunitas, Cross-Platform (Skala 1-10).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-100 dark:bg-slate-800 border-t border-border-color mt-16 py-10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-500 font-bold">Spesifikasi Aplikasi "Hitung Ceria"</p>
+            <p class="text-slate-400 text-sm mt-2">Dibuat Berdasarkan Dokumen Spesifikasi • 2024</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Global State ---
+        const state = {
+            stickers: ['🐱', '🤖', '🌈', '🚀', '⭐', '🐼', '👑', '🎉'],
+            collectedStickers: []
+        };
+
+        // --- Theme Management (Dark/Light Mode) ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        function setInitialTheme() {
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const currentTheme = localStorage.getItem('theme');
+
+            if (currentTheme === 'dark' || (!currentTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+            updateChartTheme(); // Update chart colors based on theme
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+            updateChartTheme();
+        }
+
+        themeToggle.addEventListener('click', toggleTheme);
+        // Event listener for OS theme change
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setInitialTheme);
+
+        // --- Module A Logic (Number Recognition) ---
+        function updateModuleA(number) {
+            const displayNum = document.getElementById('display-number');
+            const displayObj = document.getElementById('display-objects');
+            const displayText = document.getElementById('display-text');
+            
+            displayNum.innerText = number;
+            
+            // Generate objects (Apples) with bounce animation
+            let objectsHtml = '';
+            for(let i=0; i<number; i++) {
+                objectsHtml += `<span class="animate-[bounce_0.5s_cubic-bezier(0.36,0,0.66,-0.56)_alternate_infinite] inline-block" style="animation-delay: ${i*0.1}s">🍎</span>`;
+            }
+            displayObj.innerHTML = objectsHtml;
+
+            // Text Update (Simulating Audio)
+            displayText.innerHTML = `🔊 "Ini ${number} Apel!"`;
+            displayText.className = "text-blue-500 dark:text-blue-300 mt-4 text-lg font-bold transition-colors duration-300";
+        }
+
+        // --- Module C Logic (Math Game) ---
+        function checkMath(answer) {
+            const feedback = document.getElementById('math-feedback');
+            const resultBox = document.getElementById('math-result-box');
+
+            // Reset box style temporarily
+            resultBox.style.transition = 'none';
+            resultBox.style.transform = 'scale(1)';
+
+            if (answer === 3) {
+                // Correct
+                resultBox.innerHTML = '<span class="text-3xl text-green-600 font-bold">3</span>';
+                resultBox.classList.remove('border-yellow-400');
+                resultBox.classList.add('border-green-500', 'bg-green-50', 'dark:bg-green-800');
+                
+                feedback.innerText = "Benar! Bintangnya tinggal 3!";
+                feedback.className = "mt-4 text-sm font-bold h-6 text-green-600 opacity-100 transition-opacity duration-500";
+                resultBox.style.transform = 'scale(1.1)';
+                resultBox.style.transition = 'transform 0.3s';
+                
+            } else {
+                // Incorrect
+                resultBox.innerHTML = '<span class="text-3xl text-red-500 font-bold">❌</span>';
+                resultBox.classList.remove('border-yellow-400');
+                resultBox.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-800');
+
+                feedback.innerText = "Coba lagi ya! Cari total semua apel.";
+                feedback.className = "mt-4 text-sm font-bold h-6 text-red-500 opacity-100 transition-opacity duration-500";
+                
+                setTimeout(() => {
+                    resultBox.innerHTML = '<span class="text-3xl text-slate-400">?</span>';
+                    resultBox.classList.remove('border-red-500', 'bg-red-50', 'dark:bg-red-800');
+                    resultBox.classList.add('border-yellow-400');
+                }, 1000);
+            }
+        }
+
+        // --- Module D Logic (Fireworks/Reward System) ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 3 + 1;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.life = 100;
+                this.alpha = 1;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.life--;
+                this.alpha -= 0.01;
+                this.draw();
+            }
+        }
+
+        function createExplosion(x, y) {
+            const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFC0CB'];
+            for (let i = 0; i < 70; i++) {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            animationId = requestAnimationFrame(animateFireworks);
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.fillStyle = isDark ? 'rgba(18, 18, 18, 0.2)' : 'rgba(238, 242, 255, 0.2)'; // Dynamic Trail
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((particle, index) => {
+                if (particle.life > 0) {
+                    particle.update();
+                } else {
+                    particles.splice(index, 1);
+                }
+            });
+            if (particles.length === 0) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        // Reward Button Logic
+        document.getElementById('reward-btn').addEventListener('click', () => {
+            // 1. Trigger Fireworks
+            resizeCanvas();
+            createExplosion(canvas.width / 2, canvas.height / 2);
+            if (!animationId) animateFireworks();
+
+            // 2. Show Text
+            const text = document.getElementById('congrats-text');
+            text.classList.remove('opacity-0', 'scale-50');
+            text.classList.add('opacity-100', 'scale-100');
+            
+            // 3. Add Sticker
+            if (state.collectedStickers.length < state.stickers.length) {
+                const newSticker = state.stickers[state.collectedStickers.length];
+                state.collectedStickers.push(newSticker);
+                
+                const stickerContainer = document.getElementById('sticker-collection');
+                
+                const stickerEl = document.createElement('div');
+                stickerEl.className = "w-10 h-10 bg-white dark:bg-slate-700 shadow-md rounded-full flex items-center justify-center text-xl transition-all duration-300 transform scale-0 animate-[pop-in_0.5s_forwards]";
+                stickerEl.innerText = newSticker;
+                stickerContainer.appendChild(stickerEl);
+            }
+            
+            // Reset Text after delay
+            setTimeout(() => {
+                text.classList.add('opacity-0', 'scale-50');
+                text.classList.remove('opacity-100', 'scale-100');
+            }, 2000);
+        });
+        
+        // Define keyframe for sticker animation
+        const style = document.createElement('style');
+        style.textContent = `@keyframes pop-in { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }`;
+        document.head.appendChild(style);
+
+
+        // --- Chart.js Visualization (Tech Recommendation) ---
+        let techRadarChart;
+
+        function getChartColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                flutter: {
+                    bg: isDark ? 'rgba(96, 165, 250, 0.3)' : 'rgba(59, 130, 246, 0.2)',
+                    border: isDark ? 'rgb(96, 165, 250)' : 'rgb(59, 130, 246)',
+                },
+                reactNative: {
+                    bg: isDark ? 'rgba(248, 113, 113, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+                    border: isDark ? 'rgb(248, 113, 113)' : 'rgb(239, 68, 68)',
+                },
+                gridColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)',
+                labelColor: isDark ? 'rgb(243, 244, 246)' : 'rgb(31, 41, 55)'
+            };
+        }
+
+        function initTechChart() {
+            const ctxChart = document.getElementById('techChart').getContext('2d');
+            const colors = getChartColors();
+            
+            techRadarChart = new Chart(ctxChart, {
+                type: 'radar',
+                data: {
+                    labels: ['Performa Animasi', 'Kustomisasi UI', 'Kemudahan Dev (JS/Dart)', 'Komunitas', 'Cross-Platform'],
+                    datasets: [{
+                        label: 'Flutter (Rekomendasi Utama)',
+                        data: [9, 10, 7, 8, 9],
+                        fill: true,
+                        backgroundColor: colors.flutter.bg,
+                        borderColor: colors.flutter.border,
+                        pointBackgroundColor: colors.flutter.border,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: colors.flutter.border
+                    }, {
+                        label: 'React Native',
+                        data: [8, 7, 9, 10, 8],
+                        fill: true,
+                        backgroundColor: colors.reactNative.bg,
+                        borderColor: colors.reactNative.border,
+                        pointBackgroundColor: colors.reactNative.border,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: colors.reactNative.border
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: colors.gridColor },
+                            grid: { color: colors.gridColor },
+                            pointLabels: { color: colors.labelColor, font: { size: 12 } },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { backdropColor: 'transparent', color: colors.labelColor }
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: colors.labelColor }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateChartTheme() {
+            if (!techRadarChart) return;
+
+            const colors = getChartColors();
+            
+            // Update datasets
+            techRadarChart.data.datasets[0].backgroundColor = colors.flutter.bg;
+            techRadarChart.data.datasets[0].borderColor = colors.flutter.border;
+            techRadarChart.data.datasets[0].pointBackgroundColor = colors.flutter.border;
+            techRadarChart.data.datasets[0].pointHoverBorderColor = colors.flutter.border;
+
+            techRadarChart.data.datasets[1].backgroundColor = colors.reactNative.bg;
+            techRadarChart.data.datasets[1].borderColor = colors.reactNative.border;
+            techRadarChart.data.datasets[1].pointBackgroundColor = colors.reactNative.border;
+            techRadarChart.data.datasets[1].pointHoverBorderColor = colors.reactNative.border;
+
+            // Update scales
+            techRadarChart.options.scales.r.angleLines.color = colors.gridColor;
+            techRadarChart.options.scales.r.grid.color = colors.gridColor;
+            techRadarChart.options.scales.r.pointLabels.color = colors.labelColor;
+            techRadarChart.options.scales.r.ticks.color = colors.labelColor;
+            
+            // Update legend labels
+            techRadarChart.options.plugins.legend.labels.color = colors.labelColor;
+
+            techRadarChart.update();
+        }
+
+        // --- Initialization ---
+        window.addEventListener('load', () => {
+            setInitialTheme(); // Set theme immediately
+            initTechChart();
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Set initial Sticker Placeholder
+            document.getElementById('sticker-collection').innerHTML = '<div class="w-10 h-10 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center text-slate-300 text-xs italic transition-colors duration-300">Kosong</div>';
+        });
+
+    </script>
+</body>
+</html>
